@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobPortal — My Applications</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f4f7fc;padding:30px}
+.container{max-width:1300px;margin:auto}
+.nav-back{margin-bottom:20px}
+.nav-back a{color:#64748b;text-decoration:none;font-size:13px}
+.nav-back a:hover{color:#1e293b}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:15px}
+.header h1{color:#1e293b;font-family:'DM Sans',sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:30px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+.card h3{color:#64748b;font-size:13px}
+.card h2{color:#2563eb;margin-top:10px;font-size:26px}
+.table-container{background:white;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse}
+th{background:#1e293b;color:white;padding:15px;text-align:left;font-size:13px}
+td{padding:15px;border-bottom:1px solid #e5e7eb;font-size:14px}
+.status{padding:6px 12px;border-radius:20px;color:white;font-size:13px;font-weight:500}
+.pending{background:#f59e0b}.reviewed{background:#3b82f6}.shortlisted{background:#10b981}.rejected{background:#ef4444}
+.btn{border:none;background:#2563eb;color:white;padding:9px 15px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:center;z-index:100}
+.modal-content{background:white;width:500px;max-width:90%;padding:25px;border-radius:15px}
+.close{float:right;cursor:pointer;font-size:24px;font-weight:bold;color:#64748b;background:none;border:none}
+.timeline{margin-top:20px}
+.timeline-item{padding:12px;margin-bottom:8px;background:#eef4ff;border-left:4px solid #2563eb;border-radius:6px;font-size:14px}
+.timeline-item.done{border-color:#10b981;background:#dcfce7}
+.empty-state{text-align:center;padding:60px 20px;color:#64748b}
+.empty-state h2{color:#1e293b;margin-bottom:10px}
+.empty-state a{color:#2563eb;text-decoration:none;font-weight:500}
+.score-badge{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:#6366f1}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="nav-back"><a href="job_seeker_dashboard.html">← Back to Dashboard</a></div>
+  <div class="header"><h1>📋 My Applications</h1></div>
+
+  <div class="stats">
+    <div class="card"><h3>Total Applications</h3><h2 id="statTotal">—</h2></div>
+    <div class="card"><h3>Pending</h3><h2 id="statPending">—</h2></div>
+    <div class="card"><h3>Shortlisted</h3><h2 id="statShortlisted">—</h2></div>
+    <div class="card"><h3>Rejected</h3><h2 id="statRejected">—</h2></div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr><th>Job Title</th><th>Company</th><th>Match Score</th><th>Date Applied</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody id="appsTable"><tr><td colspan="6" style="text-align:center;padding:40px;color:#64748b">Loading applications...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()">×</button>
+    <h2 id="modalTitle" style="margin-bottom:5px"></h2>
+    <p style="color:#64748b;font-size:13px" id="modalCompany"></p>
+    <div class="timeline" id="modalTimeline"></div>
+  </div>
+</div>
+
+<script>
+/* ===========================================================
+   APPLICATIONS PAGE LOGIC
+   Calls: GET /api/applications/stats, GET /api/applications/my
+   Modal builds a status timeline client-side from a.status
+   =========================================================== */
+const API = "http://localhost:5000/api";
+const token = localStorage.getItem("jp_token");
+if (!token) window.location.href = "LOGIN_PAGE.html";
+
+async function loadApplications() {
+  try {
+    const [statsRes, appsRes] = await Promise.all([
+      fetch(`${API}/applications/stats`, { headers: { "Authorization": `Bearer ${token}` } }),
+      fetch(`${API}/applications/my`, { headers: { "Authorization": `Bearer ${token}` } })
+    ]);
+    const stats = await statsRes.json();
+    const apps = await appsRes.json();
+
+    document.getElementById("statTotal").textContent = stats.total ?? apps.length ?? 0;
+    document.getElementById("statPending").textContent = stats.pending ?? 0;
+    document.getElementById("statShortlisted").textContent = stats.shortlisted ?? 0;
+    document.getElementById("statRejected").textContent = stats.rejected ?? 0;
+
+    const tbody = document.getElementById("appsTable");
+    if (!apps.length) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><h2>No applications yet</h2><p><a href="job_matching_system.html">Browse jobs →</a></p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = apps.map(a => `
+      <tr>
+        <td><strong>${a.job_title || "—"}</strong></td>
+        <td>${a.company || "—"}</td>
+        <td><span class="score-badge">${a.match_score ? a.match_score + "%" : "—"}</span></td>
+        <td>${a.applied_at || "—"}</td>
+        <td><span class="status ${a.status}">${a.status}</span></td>
+        <td><button class="btn" onclick="viewApp('${a.job_title}','${a.company}','${a.status}')">View</button></td>
+      </tr>
+    `).join("");
+  } catch {
+    document.getElementById("appsTable").innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:#ef4444">Failed to load. Is the backend running?</td></tr>`;
+  }
+}
+
+function viewApp(job, company, status) {
+  document.getElementById("modal").style.display = "flex";
+  document.getElementById("modalTitle").textContent = job;
+  document.getElementById("modalCompany").textContent = company;
+
+  const stages = [
+    { label: "Application Submitted", done: true },
+    { label: "Resume Evaluated", done: ["reviewed","shortlisted"].includes(status) },
+    { label: "Reviewed by Employer", done: ["reviewed","shortlisted"].includes(status) },
+    { label: "Shortlisted for Interview", done: status === "shortlisted" }
+  ];
+
+  document.getElementById("modalTimeline").innerHTML = stages.map(s =>
+    `<div class="timeline-item ${s.done ? "done" : ""}">${s.done ? "✅" : "⏳"} ${s.label}</div>`
+  ).join("");
+}
+
+function closeModal() { document.getElementById("modal").style.display = "none"; }
+
+loadApplications();
+</script>
+</body>
+</html>

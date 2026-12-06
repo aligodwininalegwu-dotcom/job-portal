@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Jobs — JobPortal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f4f7fc;padding:30px}
+.container{max-width:1300px;margin:auto}
+.nav-back{margin-bottom:20px}
+.nav-back a{color:#64748b;text-decoration:none;font-size:13px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;flex-wrap:wrap;gap:15px}
+.header h1{color:#1e293b}
+.add-job{background:#10b981;color:white;border:none;padding:12px 20px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:30px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+.card h3{color:#64748b;font-size:13px}
+.card h2{color:#2563eb;margin-top:10px;font-size:26px}
+.table-container{background:white;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse}
+th{background:#1e293b;color:white;padding:13px 15px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:13px 15px;border-bottom:1px solid #e5e7eb;font-size:14px}
+tr:hover td{background:#f8fafc}
+.status-badge{padding:5px 10px;border-radius:20px;font-size:12px;font-weight:500;color:white}
+.open{background:#10b981}.closed{background:#ef4444}
+.btn{border:none;padding:7px 13px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;margin-right:4px}
+.edit{background:#2563eb;color:white}.view{background:#f59e0b;color:white}.del{background:#ef4444;color:white}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:center;z-index:100}
+.modal-content{background:white;width:560px;max-width:90%;padding:28px;border-radius:15px;max-height:90vh;overflow-y:auto}
+.modal-content h2{margin-bottom:20px;font-size:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form-group{display:flex;flex-direction:column}
+.form-group label{margin-bottom:6px;font-weight:500;font-size:13px;color:#374151}
+.form-group input,.form-group select,.form-group textarea{padding:11px;border:1.5px solid #d1d5db;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#2563eb}
+.full-width{grid-column:1/-1}
+.skill-row{display:flex;gap:10px;margin-top:10px}
+.skill-row input{flex:1}
+.skill-row button{background:#2563eb;color:white;border:none;padding:11px 16px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px}
+.skills-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.skill-tag{background:#2563eb;color:white;padding:6px 12px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:6px}
+.skill-tag button{background:none;border:none;color:white;cursor:pointer;font-size:15px;line-height:1;padding:0}
+.save-btn{background:#10b981;color:white;border:none;padding:12px 24px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;width:100%;margin-top:15px}
+.close{float:right;font-size:22px;cursor:pointer;color:#64748b;background:none;border:none}
+.empty{text-align:center;padding:50px;color:#64748b}
+.loading{text-align:center;padding:30px;color:#64748b}
+.toast{position:fixed;bottom:24px;right:24px;background:#10b981;color:white;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;display:none;z-index:999}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="nav-back"><a href="admin-dashboard.html">← Back to Dashboard</a></div>
+  <div class="header">
+    <h1>📋 Manage Jobs</h1>
+    <button class="add-job" onclick="openModal()">+ Post New Job</button>
+  </div>
+
+  <div class="stats">
+    <div class="card"><h3>Total Jobs</h3><h2 id="statTotal">—</h2></div>
+    <div class="card"><h3>Open Jobs</h3><h2 id="statOpen">—</h2></div>
+    <div class="card"><h3>Closed Jobs</h3><h2 id="statClosed">—</h2></div>
+    <div class="card"><h3>Total Applicants</h3><h2 id="statApplicants">—</h2></div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead><tr><th>Job Title</th><th>Company</th><th>Type</th><th>Applicants</th><th>Status</th><th>Posted</th><th>Actions</th></tr></thead>
+      <tbody id="jobsTable"><tr><td colspan="7"><div class="loading">Loading jobs...</div></td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()">×</button>
+    <h2 id="modalTitle">Post New Job</h2>
+    <div class="form-grid">
+      <div class="form-group"><label>Job Title *</label><input type="text" id="fTitle" placeholder="e.g. Frontend Developer"></div>
+      <div class="form-group"><label>Company *</label><input type="text" id="fCompany" placeholder="Company name"></div>
+      <div class="form-group"><label>Location *</label><input type="text" id="fLocation" placeholder="City, Country"></div>
+      <div class="form-group"><label>Salary</label><input type="text" id="fSalary" placeholder="e.g. ₦500,000/month"></div>
+      <div class="form-group"><label>Employment Type</label>
+        <select id="fType"><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Remote</option></select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="fStatus"><option value="open">Open</option><option value="closed">Closed</option></select>
+      </div>
+      <div class="form-group full-width"><label>Job Description</label><textarea id="fDesc" rows="4" placeholder="Describe the role and responsibilities..."></textarea></div>
+      <div class="form-group full-width">
+        <label>Required Skills</label>
+        <div class="skill-row">
+          <input type="text" id="skillInput" placeholder="e.g. React" onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill()}">
+          <button onclick="addSkill()">+ Add</button>
+        </div>
+        <div id="skillsTags" class="skills-tags"></div>
+      </div>
+    </div>
+    <button class="save-btn" id="saveBtn" onclick="saveJob()">Publish Job</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================================================
+   MANAGE JOBS LOGIC (Employer / Admin CRUD)
+   Calls: GET /api/jobs, GET /api/jobs/stats, GET /api/jobs/:id,
+          POST /api/jobs, PUT /api/jobs/:id, DELETE /api/jobs/:id
+   =========================================================== */
+const API = "http://localhost:5000/api";
+const token = localStorage.getItem("jp_token");
+if (!token) window.location.href = "LOGIN_PAGE.html";
+
+let skills = [], editJobId = null;
+
+async function apiReq(method, ep, body = null) {
+  const opts = { method, headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(`${API}${ep}`, opts);
+  return res.json();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3000);
+}
+
+async function loadJobs() {
+  try {
+    const [jobData, statsData] = await Promise.all([apiReq("GET", "/jobs"), apiReq("GET", "/jobs/stats")]);
+    const jobs = jobData.jobs || [];
+    document.getElementById("statTotal").textContent = statsData.total || jobs.length;
+    document.getElementById("statOpen").textContent = statsData.open || jobs.filter(j=>j.status==="open").length;
+    document.getElementById("statClosed").textContent = statsData.closed || jobs.filter(j=>j.status==="closed").length;
+    document.getElementById("statApplicants").textContent = statsData.totalApplicants || 0;
+
+    const tbody = document.getElementById("jobsTable");
+    if (!jobs.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty">No jobs yet. Post your first job!</div></td></tr>'; return; }
+
+    tbody.innerHTML = jobs.map(j => `
+      <tr>
+        <td><strong>${j.title}</strong></td>
+        <td>${j.company}</td>
+        <td>${j.job_type || "—"}</td>
+        <td>${j.applicants || 0}</td>
+        <td><span class="status-badge ${j.status}">${j.status.toUpperCase()}</span></td>
+        <td>${j.posted_at || "—"}</td>
+        <td>
+          <button class="btn edit" onclick="editJob(${j.id})">Edit</button>
+          <button class="btn del" onclick="deleteJob(${j.id}, this)">Delete</button>
+        </td>
+      </tr>
+    `).join("");
+  } catch { document.getElementById("jobsTable").innerHTML = '<tr><td colspan="7"><div class="empty">Failed to load jobs. Is backend running?</div></td></tr>'; }
+}
+
+function openModal(job = null) {
+  editJobId = job ? job.id : null;
+  skills = job ? [...(job.skills || [])] : [];
+  document.getElementById("modalTitle").textContent = job ? "Edit Job" : "Post New Job";
+  document.getElementById("saveBtn").textContent = job ? "Save Changes" : "Publish Job";
+  document.getElementById("fTitle").value = job?.title || "";
+  document.getElementById("fCompany").value = job?.company || "";
+  document.getElementById("fLocation").value = job?.location || "";
+  document.getElementById("fSalary").value = job?.salary || "";
+  document.getElementById("fType").value = job?.job_type || "Full Time";
+  document.getElementById("fStatus").value = job?.status || "open";
+  document.getElementById("fDesc").value = job?.description || "";
+  renderSkillTags();
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() { document.getElementById("modal").style.display = "none"; editJobId = null; skills = []; }
+
+function addSkill() {
+  const val = document.getElementById("skillInput").value.trim();
+  if (!val || skills.includes(val)) return;
+  skills.push(val);
+  document.getElementById("skillInput").value = "";
+  renderSkillTags();
+}
+
+function removeSkill(idx) { skills.splice(idx, 1); renderSkillTags(); }
+
+function renderSkillTags() {
+  document.getElementById("skillsTags").innerHTML = skills.map((s, i) =>
+    `<span class="skill-tag">${s}<button onclick="removeSkill(${i})">×</button></span>`
+  ).join("");
+}
+
+async function saveJob() {
+  const title = document.getElementById("fTitle").value.trim();
+  const company = document.getElementById("fCompany").value.trim();
+  const location = document.getElementById("fLocation").value.trim();
+  if (!title || !company || !location) { alert("Title, company, and location are required"); return; }
+
+  const body = {
+    title, company, location,
+    salary: document.getElementById("fSalary").value.trim(),
+    job_type: document.getElementById("fType").value,
+    status: document.getElementById("fStatus").value,
+    description: document.getElementById("fDesc").value.trim(),
+    skills
+  };
+
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = true; btn.textContent = "Saving...";
+
+  try {
+    if (editJobId) await apiReq("PUT", `/jobs/${editJobId}`, body);
+    else await apiReq("POST", "/jobs", body);
+
+    showToast(editJobId ? "Job updated!" : "Job published!");
+    closeModal();
+    await loadJobs();
+  } catch { alert("Failed to save job"); }
+  finally { btn.disabled = false; btn.textContent = editJobId ? "Save Changes" : "Publish Job"; }
+}
+
+async function editJob(id) {
+  try {
+    const job = await apiReq("GET", `/jobs/${id}`);
+    openModal(job);
+  } catch { alert("Failed to load job"); }
+}
+
+async function deleteJob(id, btn) {
+  if (!confirm("Delete this job?")) return;
+  btn.disabled = true;
+  try {
+    await apiReq("DELETE", `/jobs/${id}`);
+    showToast("Job deleted");
+    await loadJobs();
+  } catch { alert("Failed to delete"); btn.disabled = false; }
+}
+
+loadJobs();
+</script>
+</body>
+</html>
