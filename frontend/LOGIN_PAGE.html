@@ -2,226 +2,110 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobPortal — Login & Register</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobPortal — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--navy:#0D1B2A;--navy-mid:#1A2E45;--gold:#C9A84C;--cream:#FAF7F2;--white:#fff}
-body{font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;background:var(--navy);color:var(--white);overflow:hidden}
-.split-left{flex:1;background:linear-gradient(135deg,#0D1B2A 0%,#1A2E45 50%,#243B55 100%);display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden}
-.split-left::before{content:'';position:absolute;top:-100px;left:-100px;width:400px;height:400px;border-radius:50%;border:80px solid rgba(201,168,76,.05);pointer-events:none}
-.split-left::after{content:'';position:absolute;bottom:-80px;right:-60px;width:300px;height:300px;border-radius:50%;border:50px solid rgba(201,168,76,.05);pointer-events:none}
-.brand{font-family:'Fraunces',serif;font-size:2.5rem;font-weight:600;color:var(--white);margin-bottom:0.5rem}
-.brand span{color:var(--gold)}
-.tagline{color:rgba(255,255,255,.45);font-size:1rem;font-weight:300;margin-bottom:3rem;line-height:1.6}
-.feature-list{list-style:none;display:flex;flex-direction:column;gap:1rem}
-.feature-list li{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.7);font-size:.9rem}
-.feature-list li::before{content:'✓';width:22px;height:22px;border-radius:50%;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0}
-.split-right{width:480px;background:var(--cream);display:flex;align-items:center;justify-content:center;padding:40px;overflow-y:auto}
-.form-box{width:100%;max-width:380px}
-.tabs{display:flex;gap:0;margin-bottom:2rem;border-radius:10px;overflow:hidden;border:1px solid rgba(13,27,42,.1)}
-.tab-btn{flex:1;padding:12px;border:none;font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:500;cursor:pointer;transition:.2s;background:#fff;color:#6B7A8D}
-.tab-btn.active{background:var(--navy);color:#fff}
-.form-title{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:400;color:var(--navy);margin-bottom:.5rem}
-.form-sub{font-size:.85rem;color:#6B7A8D;margin-bottom:1.75rem}
-.form-group{margin-bottom:1rem}
-.form-group label{display:block;font-size:.8rem;font-weight:500;color:var(--navy);margin-bottom:.4rem;letter-spacing:.02em}
-.form-group input,.form-group select{width:100%;padding:12px 14px;border:1.5px solid rgba(13,27,42,.12);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--navy);background:#fff;outline:none;transition:border-color .2s}
-.form-group input:focus,.form-group select:focus{border-color:var(--navy)}
-.form-section{display:none}.form-section.active{display:block}
-.submit-btn{width:100%;padding:13px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:500;cursor:pointer;transition:.2s;margin-top:.5rem}
-.submit-btn:hover{background:#1A2E45}
-.submit-btn:disabled{opacity:.6;cursor:not-allowed}
-.msg{display:none;padding:10px 14px;border-radius:8px;font-size:.85rem;margin-top:1rem}
-.msg.success{background:#dcfce7;color:#166534;border:1px solid #86efac}
-.msg.error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
-.demo-accounts{margin-top:1.5rem;padding:14px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px}
-.demo-accounts h4{font-size:.75rem;font-weight:500;color:var(--gold);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.06em}
-.demo-row{font-size:.8rem;color:#6B7A8D;margin-bottom:.25rem;cursor:pointer;padding:3px 0;transition:color .15s}
-.demo-row:hover{color:var(--navy)}
-@media(max-width:900px){.split-left{display:none}.split-right{width:100%;min-height:100vh}}
+.wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:48px;padding:40px clamp(20px,6vw,90px);max-width:1300px;margin:auto}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.7rem);line-height:1.05;margin:18px 0}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.points{display:grid;gap:14px;margin-top:30px}
+.pt{display:flex;gap:14px;align-items:flex-start;color:var(--muted)}
+.pt b{color:var(--ink);display:block}
+.pt .ico{width:38px;height:38px;border-radius:11px;background:rgba(109,124,255,.16);color:var(--a);display:grid;place-items:center;flex:none}
+.pt .ico svg{width:19px;height:19px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;background:rgba(255,255,255,.05);border-radius:14px;margin-bottom:24px}
+.tabs button{padding:11px;border:0;border-radius:10px;background:none;font-weight:700;cursor:pointer;color:var(--muted);transition:.3s var(--ease)}
+.tabs button.on{background:var(--grad);color:#06101f;box-shadow:0 6px 18px rgba(109,124,255,.4)}
+.err{color:var(--bad);font-size:.85rem;min-height:1.3em;margin-bottom:8px;font-weight:600}
+.demo{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.demo small{color:var(--dim);display:block;margin-bottom:10px;font-weight:600}
+.demo button{cursor:pointer}
+.hide{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:28px}.hero .points{display:none}}
 </style>
 </head>
 <body>
-<div class="split-left">
-  <div class="brand">Job<span>Portal</span></div>
-  <div class="tagline">Connecting talent with opportunity through smart resume matching.</div>
-  <ul class="feature-list">
-    <li>AI-powered resume & job matching</li>
-    <li>Real-time application tracking</li>
-    <li>Ranked candidate scoring</li>
-    <li>Company profile management</li>
-  </ul>
-</div>
-
-<div class="split-right">
-  <div class="form-box">
-    <div class="tabs">
-      <button class="tab-btn active" id="loginTab">Login</button>
-      <button class="tab-btn" id="registerTab">Register</button>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <section class="hero rise">
+    <div class="brand" style="padding:0"><span class="logo" id="lg"></span>JobPortal</div>
+    <h1>Know <span>exactly why</span> you match a job.</h1>
+    <p class="sub">Upload your resume once. We read it, match it to every open role, and show the working: which skills you have, which you're missing, and how the score was built.</p>
+    <div class="points">
+      <div class="pt"><span class="ico" id="i1"></span><div><b>Explainable matching</b>No black box. Every percentage breaks down into plain reasons.</div></div>
+      <div class="pt"><span class="ico" id="i2"></span><div><b>Reads real resumes</b>PDF, Word and text files, not just a skills box.</div></div>
+      <div class="pt"><span class="ico" id="i3"></span><div><b>Ranked applicants for employers</b>The best fit rises to the top, with the reasons beside it.</div></div>
     </div>
+  </section>
 
-    <!-- LOGIN -->
-    <div id="loginSection" class="form-section active">
-      <div class="form-title">Welcome back</div>
-      <div class="form-sub">Sign in to your account to continue</div>
-      <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail" placeholder="your@email.com"></div>
-      <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password"></div>
-      <button class="submit-btn" id="loginBtn" onclick="handleLogin()">Sign In</button>
-      <div id="loginMsg" class="msg"></div>
-      <div class="demo-accounts">
-        <h4>Demo Accounts — click to fill</h4>
-        <div class="demo-row" onclick="fillLogin('john@email.com','password123')">👤 John Doe (Job Seeker) — password123</div>
-        <div class="demo-row" onclick="fillLogin('admin@abctech.com','employer123')">🏢 ABC Tech (Employer) — employer123</div>
-        <div class="demo-row" onclick="fillLogin('admin@jobportal.com','admin123')">⚙️ Admin — admin123</div>
+  <section class="card rise" style="--i:2;padding:32px">
+    <div class="tabs"><button id="tLogin" class="on">Sign in</button><button id="tReg">Create account</button></div>
+
+    <form id="fLogin">
+      <div class="field"><label>Email</label><input class="inp" id="lEmail" type="email" placeholder="you@email.com" required></div>
+      <div class="field"><label>Password</label><input class="inp" id="lPass" type="password" placeholder="Your password" required></div>
+      <div class="err" id="lErr"></div>
+      <button class="btn pri" style="width:100%" id="lBtn">Sign in</button>
+    </form>
+
+    <form id="fReg" class="hide">
+      <div class="field"><label>Full name</label><input class="inp" id="rName" placeholder="Your name" required></div>
+      <div class="field"><label>Email</label><input class="inp" id="rEmail" type="email" placeholder="you@email.com" required></div>
+      <div class="row2">
+        <div class="field"><label>Password</label><input class="inp" id="rPass" type="password" placeholder="6+ characters" required></div>
+        <div class="field"><label>I am a</label><select class="inp" id="rRole"><option value="job_seeker">Job seeker</option><option value="employer">Employer</option></select></div>
+      </div>
+      <div class="err" id="rErr"></div>
+      <button class="btn pri" style="width:100%" id="rBtn">Create account</button>
+    </form>
+
+    <div class="demo">
+      <small>Try a demo account (click to fill)</small>
+      <div class="chips">
+        <button class="chip" data-e="john@email.com" data-p="password123">Job seeker</button>
+        <button class="chip" data-e="admin@abctech.com" data-p="employer123">Employer</button>
+        <button class="chip" data-e="admin@jobportal.com" data-p="admin123">Admin</button>
       </div>
     </div>
-
-    <!-- REGISTER -->
-    <div id="registerSection" class="form-section">
-      <div class="form-title">Create account</div>
-      <div class="form-sub">Join thousands of professionals</div>
-      <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Enter your full name"></div>
-      <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="your@email.com"></div>
-      <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="Min. 6 characters"></div>
-      <div class="form-group">
-        <label>I am a...</label>
-        <select id="regRole">
-          <option value="job_seeker">Job Seeker</option>
-          <option value="employer">Employer</option>
-        </select>
-      </div>
-      <button class="submit-btn" id="registerBtn" onclick="handleRegister()">Create Account</button>
-      <div id="registerMsg" class="msg"></div>
-    </div>
-  </div>
+  </section>
 </div>
 
+<script src="assets/app.js"></script>
 <script>
-/* ===========================================================
-   AUTH PAGE LOGIC
-   Talks to: POST /api/auth/login, POST /api/auth/register
-   Stores: localStorage "jp_token", "jp_user"
-   On success, routes by role to the correct dashboard.
-   =========================================================== */
-const API = "http://localhost:5000/api";
+document.getElementById("lg").innerHTML = App.icon("bolt").replace("<svg", '<svg style="color:#06101f;width:20px;height:20px"');
+document.getElementById("i1").innerHTML = App.icon("star");
+document.getElementById("i2").innerHTML = App.icon("file");
+document.getElementById("i3").innerHTML = App.icon("users");
 
-document.getElementById("loginTab").onclick = () => switchTab("login");
-document.getElementById("registerTab").onclick = () => switchTab("register");
+const $ = id => document.getElementById(id);
+if (App.token() && App.user()) location.href = App.home(App.user().role);
 
-function switchTab(tab) {
-  const isLogin = tab === "login";
-  document.getElementById("loginTab").classList.toggle("active", isLogin);
-  document.getElementById("registerTab").classList.toggle("active", !isLogin);
-  document.getElementById("loginSection").classList.toggle("active", isLogin);
-  document.getElementById("registerSection").classList.toggle("active", !isLogin);
+function tab(login) {
+  $("tLogin").classList.toggle("on", login); $("tReg").classList.toggle("on", !login);
+  $("fLogin").classList.toggle("hide", !login); $("fReg").classList.toggle("hide", login);
 }
+$("tLogin").onclick = () => tab(true);
+$("tReg").onclick = () => tab(false);
 
-function showMsg(id, text, type) {
-  const el = document.getElementById(id);
-  el.textContent = text;
-  el.className = `msg ${type}`;
-  el.style.display = "block";
-  setTimeout(() => el.style.display = "none", 5000);
-}
-
-function fillLogin(email, pass) {
-  document.getElementById("loginEmail").value = email;
-  document.getElementById("loginPassword").value = pass;
-  document.getElementById("loginEmail").focus();
-}
-
-async function handleLogin() {
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-  const btn = document.getElementById("loginBtn");
-
-  if (!email || !password) { showMsg("loginMsg", "Please enter email and password", "error"); return; }
-
-  btn.disabled = true; btn.textContent = "Signing in...";
-
-  try {
-    const res = await fetch(`${API}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-
-    if (!res.ok) { showMsg("loginMsg", data.message || "Login failed", "error"); return; }
-
-    localStorage.setItem("jp_token", data.token);
-    localStorage.setItem("jp_user", JSON.stringify(data.user));
-
-    showMsg("loginMsg", "Login successful! Redirecting...", "success");
-
-    setTimeout(() => {
-      const role = data.user.role;
-      if (role === "admin") window.location.href = "admin-dashboard.html";
-      else if (role === "employer") window.location.href = "manage-jobs.html";
-      else window.location.href = "job_seeker_dashboard.html";
-    }, 800);
-  } catch {
-    showMsg("loginMsg", "Cannot connect to server. Make sure backend is running on port 5000.", "error");
-  } finally {
-    btn.disabled = false; btn.textContent = "Sign In";
-  }
-}
-
-async function handleRegister() {
-  const fullname = document.getElementById("regName").value.trim();
-  const email = document.getElementById("regEmail").value.trim();
-  const password = document.getElementById("regPassword").value;
-  const role = document.getElementById("regRole").value;
-  const btn = document.getElementById("registerBtn");
-
-  if (!fullname || !email || !password) { showMsg("registerMsg", "All fields are required", "error"); return; }
-  if (password.length < 6) { showMsg("registerMsg", "Password must be at least 6 characters", "error"); return; }
-
-  btn.disabled = true; btn.textContent = "Creating account...";
-
-  try {
-    const res = await fetch(`${API}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fullname, email, password, role })
-    });
-    const data = await res.json();
-
-    if (!res.ok) { showMsg("registerMsg", data.message || "Registration failed", "error"); return; }
-
-    localStorage.setItem("jp_token", data.token);
-    localStorage.setItem("jp_user", JSON.stringify(data.user));
-
-    showMsg("registerMsg", "Account created! Redirecting...", "success");
-    setTimeout(() => {
-      if (role === "employer") window.location.href = "manage-jobs.html";
-      else window.location.href = "job_seeker_dashboard.html";
-    }, 800);
-  } catch {
-    showMsg("registerMsg", "Cannot connect to server. Make sure backend is running.", "error");
-  } finally {
-    btn.disabled = false; btn.textContent = "Create Account";
-  }
-}
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    if (document.getElementById("loginSection").classList.contains("active")) handleLogin();
-    else handleRegister();
-  }
+document.querySelectorAll(".demo .chip").forEach(b => b.onclick = e => {
+  e.preventDefault(); tab(true);
+  $("lEmail").value = b.dataset.e; $("lPass").value = b.dataset.p; $("lPass").focus();
 });
 
-// Auto-redirect if a session already exists
-if (localStorage.getItem("jp_token") && localStorage.getItem("jp_user")) {
+async function submit(path, body, btn, errBox) {
+  errBox.textContent = ""; btn.disabled = true;
   try {
-    const user = JSON.parse(localStorage.getItem("jp_user"));
-    if (user.role === "admin") window.location.href = "admin-dashboard.html";
-    else if (user.role === "employer") window.location.href = "manage-jobs.html";
-    else window.location.href = "job_seeker_dashboard.html";
-  } catch {}
+    const d = await App.api(path, { method: "POST", body });
+    localStorage.setItem("jp_token", d.token);
+    localStorage.setItem("jp_user", JSON.stringify(d.user));
+    location.href = App.home(d.user.role);
+  } catch (e) { errBox.textContent = e.message; btn.disabled = false; }
 }
+$("fLogin").onsubmit = e => { e.preventDefault(); submit("/auth/login", { email: $("lEmail").value.trim(), password: $("lPass").value }, $("lBtn"), $("lErr")); };
+$("fReg").onsubmit = e => { e.preventDefault(); submit("/auth/register", { fullname: $("rName").value.trim(), email: $("rEmail").value.trim(), password: $("rPass").value, role: $("rRole").value }, $("rBtn"), $("rErr")); };
 </script>
 </body>
 </html>

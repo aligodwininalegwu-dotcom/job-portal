@@ -4,13 +4,13 @@ const {
   applyJob, getUserApplications, getAllApplications,
   updateApplicationStatus, getJobApplicants, getApplicationStats
 } = require("../controllers/applicationController");
-const auth = require("../middleware/auth");
+const { auth, requireRole } = require("../middleware/auth");
 
-router.post("/apply", auth, applyJob);
-router.get("/my", auth, getUserApplications);
-router.get("/stats", auth, getApplicationStats);
-router.get("/all", auth, getAllApplications);
-router.get("/job/:jobId", auth, getJobApplicants);
-router.put("/:id/status", auth, updateApplicationStatus);
+router.post("/apply", auth, requireRole("job_seeker"), applyJob);
+router.get("/my", auth, requireRole("job_seeker"), getUserApplications);
+router.get("/stats", auth, requireRole("job_seeker"), getApplicationStats);
+router.get("/all", auth, requireRole("employer", "admin"), getAllApplications);
+router.get("/job/:jobId", auth, requireRole("employer", "admin"), getJobApplicants);
+router.put("/:id/status", auth, requireRole("employer", "admin"), updateApplicationStatus);
 
 module.exports = router;

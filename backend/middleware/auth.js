@@ -1,27 +1,32 @@
 const jwt = require("jsonwebtoken");
 
-module.exports = (req, res, next) => {
-  const authHeader = req.header("Authorization");
+const SECRET = () => process.env.JWT_SECRET || "fallback_secret";
 
-  if (!authHeader) {
-    return res.status(401).json({ message: "Access denied. No token provided." });
-  }
+/** Requires a valid token. Puts { id, role } on req.user. */
+function auth(req, res, next) {
+  const header = req.header("Authorization");
+  if (!header) return res.status(401).json({ message: "Access denied. No token provided." });
 
-  // Supports both "Bearer TOKEN" and a plain raw token
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : authHeader;
-
-  if (!token) {
-    return res.status(401).json({ message: "Access denied. Invalid token format." });
-  }
-
+  const token = header.startsWith("Bearer ") ? header.slice(7) : header;
   try {
-    const verified = jwt.verify(token, process.env.JWT_SECRET || "fallback_secret");
-    req.user = verified;
+    req.user = jwt.verify(token, SECRET());
     next();
   } catch (err) {
-    if (err.name === "TokenExpiredError") {
-      return res.status(401).json({ message: "Token expired. Please login again." });
-    }
-    return res.status(401).json({ message: "Invalid token." });
+    const message = err.name === "TokenExpiredError" ? "Token expired. Please login again." : "Invalid token.";
+    res.status(401).json({ message });
   }
-};
+}
+
+/** Only lets the listed roles through, e.g. requireRole("admin", "employer"). */
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ message: "You do not have permission to do that." });
+    }
+    next();
+  };
+}
+
+module.exports = auth;
+module.exports.auth = auth;
+module.exports.requireRole = requireRole;
