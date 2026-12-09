@@ -5,6 +5,7 @@ const store = require("../data/store");
 // MySQL is optional. When it is configured and reachable it is used; otherwise
 // the in-memory store keeps the portal fully working for demos.
 async function tryDB(query, params) {
+  if (process.env.USE_MYSQL !== "true") return null;
   try {
     const db = require("../config/db");
     return await db.query(query, params);

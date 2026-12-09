@@ -51,4 +51,51 @@ store.profiles.set(5, {
   analysis: null
 });
 
+/**
+ * Persistence (only when DATABASE_URL is set, e.g. on Vercel + Neon).
+ * The whole portal state is kept as one JSON document in a Postgres table.
+ * It is loaded at the start of every request and saved before a changing
+ * request answers, so separate serverless instances always agree.
+ */
+const FIELDS = ["users", "nextUserId", "jobs", "nextJobId", "applications", "nextAppId"];
+store.persistent = !!process.env.DATABASE_URL;
+
+let pool;
+const getPool = () => {
+  if (!pool) {
+    const { Pool } = require("pg");
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1, idleTimeoutMillis: 10000 });
+  }
+  return pool;
+};
+
+const snapshot = () => {
+  const out = {};
+  for (const f of FIELDS) out[f] = store[f];
+  out.profiles = [...store.profiles.entries()];
+  return out;
+};
+
+store.load = async () => {
+  if (!store.persistent) return;
+  const db = getPool();
+  await db.query("CREATE TABLE IF NOT EXISTS jp_state (id INT PRIMARY KEY, data JSONB NOT NULL)");
+  const { rows } = await db.query("SELECT data FROM jp_state WHERE id = 1");
+  if (!rows.length) {
+    // First ever run: store the demo data.
+    await db.query("INSERT INTO jp_state (id, data) VALUES (1, $1) ON CONFLICT (id) DO NOTHING", [JSON.stringify(snapshot())]);
+    return;
+  }
+  const data = rows[0].data;
+  for (const f of FIELDS) store[f] = data[f];
+  store.profiles = new Map(data.profiles || []);
+};
+
+store.save = async () => {
+  if (!store.persistent) return;
+  await getPool().query(
+    "INSERT INTO jp_state (id, data) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data",
+    [JSON.stringify(snapshot())]);
+};
+
 module.exports = store;

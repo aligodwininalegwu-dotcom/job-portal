@@ -11,6 +11,26 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const store = require("./data/store");
+// Keep state in sync across serverless instances (no-op without DATABASE_URL).
+app.use("/api", async (req, res, next) => {
+  if (!store.persistent) return next();
+  try {
+    await store.load();
+    if (req.method !== "GET") {
+      const send = res.json.bind(res);
+      res.json = body => {
+        store.save().then(() => send(body), err => { console.error("save failed", err); res.status(500); send({ message: "Could not save your changes. Please try again." }); });
+        return res;
+      };
+    }
+    next();
+  } catch (err) {
+    console.error("load failed", err);
+    res.status(503).json({ message: "Database unavailable. Please try again." });
+  }
+});
+
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/jobs", require("./routes/jobRoutes"));
 app.use("/api/resume", require("./routes/resumeRoutes"));

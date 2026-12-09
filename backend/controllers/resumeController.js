@@ -1,4 +1,3 @@
-const fs = require("fs");
 const store = require("../data/store");
 const { explainMatch, extractSkillsFromText, toList } = require("../utils/matchingEngine");
 const { extractText, analyzeResumeText } = require("../utils/resumeParser");
@@ -10,7 +9,7 @@ const { extractText, analyzeResumeText } = require("../utils/resumeParser");
 exports.uploadResume = async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "No file uploaded" });
   try {
-    const text = (await extractText(req.file.path, req.file.originalname)).trim();
+    const text = (await extractText(req.file.buffer, req.file.originalname)).trim();
     if (text.length < 40) {
       return res.status(422).json({ message: "We could not read any text from that file. If it is a scanned image, upload a text-based PDF or a DOCX instead." });
     }
@@ -23,9 +22,6 @@ exports.uploadResume = async (req, res) => {
     res.json({ message: "Resume uploaded and analysed", filename: req.file.originalname, extractedSkills: skills, ...analysis });
   } catch (err) {
     res.status(422).json({ message: err.message || "Could not read that resume" });
-  } finally {
-    // The text is saved; no need to keep the raw file.
-    fs.unlink(req.file.path, () => {});
   }
 };
 

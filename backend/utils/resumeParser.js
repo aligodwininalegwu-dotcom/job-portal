@@ -2,12 +2,12 @@ const fs = require("fs");
 const path = require("path");
 
 /** Read the real text out of an uploaded resume (PDF, DOCX or TXT). */
-async function extractText(filePath, originalName) {
-  const ext = path.extname(originalName || filePath).toLowerCase();
-  const buffer = fs.readFileSync(filePath);
+async function extractText(input, originalName) {
+  const ext = path.extname(originalName || String(input)).toLowerCase();
+  const buffer = Buffer.isBuffer(input) ? input : fs.readFileSync(input);
 
   if (ext === ".pdf") {
-    const pdf = require("pdf-parse");
+    const pdf = require("pdf-parse/lib/pdf-parse.js");
     return (await pdf(buffer)).text || "";
   }
   if (ext === ".docx") {
