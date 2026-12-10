@@ -15,7 +15,18 @@
   <div class="card rise" style="--i:1;display:flex;gap:12px;flex-wrap:wrap;padding:14px">
     <input class="inp" id="q" placeholder="Search title, company, location or skill" style="flex:1;min-width:220px">
     <select class="inp" id="type" style="width:170px"><option value="">All types</option><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Internship</option></select>
-    <select class="inp" id="sort" style="width:170px"><option value="best">Best match first</option><option value="new">Newest first</option></select>
+    <select class="inp" id="sort" style="width:170px"><option value="best">Best match first</option><option value="new">Newest first</option><option value="saved">Saved only</option></select>
+  </div>
+
+  <div class="card rise" style="--i:2;margin-top:18px">
+    <div class="job-top" style="align-items:center"><div class="t"><h2>Found a job elsewhere?</h2>
+      <p class="sub" style="font-size:.86rem">Paste its description and we'll show how well your resume fits, and what's missing.</p></div>
+      <button class="btn sm" id="fitToggle">Check a job</button></div>
+    <div id="fitBox" style="display:none;margin-top:14px">
+      <textarea class="inp" id="fitText" style="min-height:130px" placeholder="Paste the full job description here…"></textarea>
+      <button class="btn pri" style="margin-top:12px" id="fitGo">Check my fit</button>
+      <div id="fitOut" style="margin-top:16px"></div>
+    </div>
   </div>
 
   <div id="banner"></div>
@@ -49,6 +60,7 @@ function render() {
     return (!q || text.includes(q)) && (!type || j.job_type === type);
   });
   if ($("sort").value === "new") list.sort((a, b) => b.job.id - a.job.id);
+  if ($("sort").value === "saved") list = list.filter(m => m.saved);
 
   if (!list.length) { $("list").innerHTML = `<div class="card empty" style="grid-column:1/-1"><b>No jobs match your search</b>Try fewer words or another type.</div>`; return; }
 
@@ -62,7 +74,7 @@ function render() {
       <div class="chips">${scored ? App.chips(m.matchedSkills, "ok") + App.chips(m.missingSkills, "no") : App.chips(j.skills)}</div>
       ${scored ? `<div class="why" id="why${j.id}">${App.explain(m)}</div>` : ""}
       <div class="actions">
-        ${scored ? `<button class="btn sm" data-why="${j.id}">Why this score?</button>` : ""}
+        ${scored ? `<button class="btn sm" data-why="${j.id}">Why this score?</button><button class="btn save ${m.saved ? "on" : ""}" title="${m.saved ? "Remove from saved" : "Save for later"}" data-save="${j.id}">${App.icon("mark")}</button>` : ""}
         <button class="btn pri sm" style="margin-left:auto" data-apply="${j.id}" ${m.applied || !scored ? "disabled" : ""}>${m.applied ? "Applied ✓" : "Apply now"}</button>
       </div></div>`;
   }).join("");
@@ -77,6 +89,14 @@ document.addEventListener("click", async e => {
     why.textContent = box.classList.contains("open") ? "Hide details" : "Why this score?";
     if (box.classList.contains("open")) App.animate(box);
   }
+  const sv = e.target.closest("[data-save]");
+  if (sv) {
+    try {
+      const r = await App.api("/resume/saved/" + sv.dataset.save, { method: "POST" });
+      data.matches.find(m => m.job.id === +sv.dataset.save).saved = r.saved;
+      App.toast(r.saved ? "Saved for later" : "Removed from saved"); render();
+    } catch (err) { App.toast(err.message, "err"); }
+  }
   const ap = e.target.closest("[data-apply]");
   if (ap) {
     ap.disabled = true;
@@ -88,6 +108,21 @@ document.addEventListener("click", async e => {
     } catch (err) { App.toast(err.message, "err"); ap.disabled = false; }
   }
 });
+$("fitToggle").onclick = () => { const b = $("fitBox"); b.style.display = b.style.display === "none" ? "block" : "none"; };
+$("fitGo").onclick = async () => {
+  $("fitGo").disabled = true;
+  try {
+    const r = await App.api("/resume/check", { method: "POST", body: { job_text: $("fitText").value } });
+    $("fitOut").innerHTML = `<div class="job-top">${App.ring(r.percent, 70)}<div class="t"><h3>${r.label}</h3>
+      <div class="meta"><span>${r.detectedSkills.length} skills found in the description: ${App.esc(r.detectedSkills.join(", ") || "none")}</span></div></div></div>
+      <div style="margin-top:12px">${App.explain(r)}</div>`;
+    App.animate($("fitOut"));
+  } catch (err) {
+    App.toast(err.message, "err");
+    if (err.data && err.data.needsResume) $("fitOut").innerHTML = '<a class="btn pri" href="resume_upload_analysis.html">Upload your resume</a>';
+  }
+  $("fitGo").disabled = false;
+};
 ["q", "type", "sort"].forEach(id => $(id).addEventListener("input", () => data && render()));
 if (user) load();
 </script>

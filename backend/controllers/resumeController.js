@@ -54,7 +54,8 @@ exports.matchResume = (req, res) => {
     .map(job => ({ job, ...explainMatch({ skills: p.skills, text: p.text }, job) }))
     .sort((a, b) => b.percent - a.percent);
   const applied = new Set(store.applications.filter(a => a.seeker_id === req.user.id).map(a => a.job_id));
-  matches.forEach(m => { m.applied = applied.has(m.job.id); });
+  const saved = new Set(store.saved.filter(s => s.user_id === req.user.id).map(s => s.job_id));
+  matches.forEach(m => { m.applied = applied.has(m.job.id); m.saved = saved.has(m.job.id); });
 
   res.json({ hasResume: true, userSkills: p.skills, matches, bestMatch: matches[0] || null, totalMatched: matches.length });
 };
@@ -65,4 +66,33 @@ exports.analyzeResume = (req, res) => {
   if (!skills_text || skills_text.trim().length < 10) return res.status(400).json({ message: "Paste some resume text first" });
   const skills = extractSkillsFromText(skills_text);
   res.json({ extractedSkills: skills, ...analyzeResumeText(skills_text, skills) });
+};
+
+// ---- saved jobs ----------------------------------------------------------
+
+exports.toggleSaved = (req, res) => {
+  const jobId = parseInt(req.params.jobId);
+  if (!store.jobs.some(j => j.id === jobId)) return res.status(404).json({ message: "Job not found" });
+  const i = store.saved.findIndex(s => s.user_id === req.user.id && s.job_id === jobId);
+  if (i === -1) store.saved.push({ user_id: req.user.id, job_id: jobId });
+  else store.saved.splice(i, 1);
+  res.json({ saved: i === -1 });
+};
+
+exports.getSaved = (req, res) => {
+  res.json(store.saved.filter(s => s.user_id === req.user.id).map(s => s.job_id));
+};
+
+// ---- "How do I fit this job?" for a pasted description ------------------------
+
+exports.checkFit = (req, res) => {
+  const text = String(req.body.job_text || "").trim();
+  if (text.length < 30) return res.status(400).json({ message: "Paste the full job description (at least a couple of sentences)." });
+  const p = store.profiles.get(req.user.id);
+  if (!p) return res.status(400).json({ message: "Upload your resume first.", needsResume: true });
+
+  const required = extractSkillsFromText(text);
+  const firstLine = text.split(/\n/)[0].slice(0, 80);
+  const result = explainMatch({ skills: p.skills, text: p.text }, { title: firstLine, description: text, skills: required });
+  res.json({ detectedSkills: required, ...result });
 };

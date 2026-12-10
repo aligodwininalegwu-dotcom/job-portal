@@ -1,5 +1,6 @@
 const store = require("../data/store");
 const { explainMatch } = require("../utils/matchingEngine");
+const { notify } = require("../utils/notify");
 
 const STATUSES = ["pending", "reviewed", "shortlisted", "rejected"];
 
@@ -50,6 +51,9 @@ exports.applyJob = (req, res) => {
     status: "pending", applied_at: new Date().toISOString().split("T")[0]
   };
   store.applications.push(app);
+  const me = userById(req.user.id);
+  const m = matchFor(req.user.id, job);
+  notify(job.owner_id, `${me ? me.fullname : "A candidate"} applied for ${job.title}${m ? ` (${m.percent}% match)` : ""}.`, "manage-jobs.html");
   res.status(201).json({ message: "Application submitted successfully", application: shape(app) });
 };
 
@@ -80,6 +84,8 @@ exports.updateApplicationStatus = (req, res) => {
     return res.status(403).json({ message: "You can only review applications to your own jobs." });
   }
   app.status = status;
+  const job = jobById(app.job_id);
+  if (status !== "pending") notify(app.seeker_id, `Your application for ${job ? job.title : "a job"} was marked ${status}.`, "applications.html");
   res.json({ message: `Application ${status}`, application: shape(app) });
 };
 

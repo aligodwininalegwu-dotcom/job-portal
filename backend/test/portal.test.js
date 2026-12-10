@@ -160,3 +160,52 @@ test("employers only see applications to their own jobs", async () => {
   const all = (await call("GET", "/api/applications/all", null, other)).data;
   assert.ok(all.every(a => a.job_id === 2 || a.job_id === 4));
 });
+
+// ---- password, saved jobs, fit check, notifications ----------------------------
+
+test("changing a password needs the right current one and works", async () => {
+  const reg = await call("POST", "/api/auth/register", { fullname: "Pw Test", email: `pw${Date.now()}@x.com`, password: "oldpass1", role: "job_seeker" });
+  const t = reg.data.token, email = reg.data.user.email;
+  assert.equal((await call("PUT", "/api/auth/password", { current: "wrong", next: "newpass123" }, t)).status, 401);
+  assert.equal((await call("PUT", "/api/auth/password", { current: "oldpass1", next: "short" }, t)).status, 400);
+  assert.equal((await call("PUT", "/api/auth/password", { current: "oldpass1", next: "newpass123" }, t)).status, 200);
+  assert.equal((await call("POST", "/api/auth/login", { email, password: "oldpass1" })).status, 401);
+  assert.equal((await call("POST", "/api/auth/login", { email, password: "newpass123" })).status, 200);
+});
+
+test("saving a job toggles and shows up in matches", async () => {
+  const john = await login("john@email.com", "password123");
+  assert.equal((await call("POST", "/api/resume/saved/2", null, john)).data.saved, true);
+  const m = (await call("GET", "/api/resume/match", null, john)).data.matches.find(x => x.job.id === 2);
+  assert.equal(m.saved, true);
+  assert.equal((await call("POST", "/api/resume/saved/2", null, john)).data.saved, false);
+  assert.equal((await call("POST", "/api/resume/saved/999", null, john)).status, 404);
+});
+
+test("pasting a job description explains how well you fit", async () => {
+  const john = await login("john@email.com", "password123");
+  const r = await call("POST", "/api/resume/check", { job_text: "Senior Frontend Engineer. You will build web apps with React, TypeScript and CSS, and deploy with Docker and AWS." }, john);
+  assert.equal(r.status, 200);
+  assert.ok(r.data.detectedSkills.includes("React") && r.data.detectedSkills.includes("Docker"));
+  assert.ok(r.data.missingSkills.includes("Docker"));
+  assert.ok(r.data.breakdown.skills.reason.length > 5);
+  assert.equal((await call("POST", "/api/resume/check", { job_text: "too short" }, john)).status, 400);
+});
+
+test("employers are notified of applications and seekers of decisions", async () => {
+  const employer = await login("hr@techsolutions.com", "employer123");
+  const amaka = await login("amaka@email.com", "password123");
+  await call("POST", "/api/applications/apply", { job_id: 2 }, amaka);
+  const inbox = (await call("GET", "/api/notifications", null, employer)).data;
+  assert.ok(inbox.unread >= 1);
+  assert.match(inbox.notifications[0].text, /Amaka Obi applied for Backend Developer/);
+
+  const apps = (await call("GET", "/api/applications/job/2", null, employer)).data;
+  const mine = apps.find(a => a.seeker_name === "Amaka Obi");
+  await call("PUT", `/api/applications/${mine.id}/status`, { status: "shortlisted" }, employer);
+  const seekerInbox = (await call("GET", "/api/notifications", null, amaka)).data;
+  assert.match(seekerInbox.notifications[0].text, /Backend Developer was marked shortlisted/);
+
+  await call("POST", "/api/notifications/read", null, employer);
+  assert.equal((await call("GET", "/api/notifications", null, employer)).data.unread, 0);
+});

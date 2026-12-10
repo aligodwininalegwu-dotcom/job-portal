@@ -34,6 +34,7 @@ app.use("/api", async (req, res, next) => {
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/jobs", require("./routes/jobRoutes"));
 app.use("/api/resume", require("./routes/resumeRoutes"));
+app.use("/api/notifications", require("./routes/notificationRoutes"));
 app.use("/api/applications", require("./routes/applicationRoutes"));
 
 app.get("/api/health", (req, res) => {

@@ -69,6 +69,18 @@ exports.login = async (req, res) => {
   }
 };
 
+exports.changePassword = async (req, res) => {
+  const { current, next } = req.body;
+  if (!current || !next) return res.status(400).json({ message: "Enter your current and new password" });
+  if (String(next).length < 8) return res.status(400).json({ message: "New password must be at least 8 characters" });
+  const user = store.users.find(u => u.id === req.user.id);
+  if (!user || !(await bcrypt.compare(current, user.password))) {
+    return res.status(401).json({ message: "Current password is wrong" });
+  }
+  user.password = await bcrypt.hash(next, 10);
+  res.json({ message: "Password changed" });
+};
+
 exports.getProfile = (req, res) => {
   const user = store.users.find(u => u.id === req.user.id);
   if (!user) return res.status(404).json({ message: "User not found" });

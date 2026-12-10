@@ -31,6 +31,10 @@ const store = {
   ],
   nextAppId: 3,
 
+  saved: [],           // { user_id, job_id }
+  notifications: [],   // { id, user_id, text, link, read, created_at }
+  nextNotifId: 1,
+
   // userId -> { skills, text, filename, uploaded_at, analysis }
   profiles: new Map()
 };
@@ -57,7 +61,8 @@ store.profiles.set(5, {
  * It is loaded at the start of every request and saved before a changing
  * request answers, so separate serverless instances always agree.
  */
-const FIELDS = ["users", "nextUserId", "jobs", "nextJobId", "applications", "nextAppId"];
+const FIELDS = ["users", "nextUserId", "jobs", "nextJobId", "applications", "nextAppId", "saved", "notifications", "nextNotifId"];
+const DEFAULTS = { saved: [], notifications: [], nextNotifId: 1 };
 store.persistent = !!process.env.DATABASE_URL;
 
 let pool;
@@ -87,7 +92,7 @@ store.load = async () => {
     return;
   }
   const data = rows[0].data;
-  for (const f of FIELDS) store[f] = data[f];
+  for (const f of FIELDS) store[f] = data[f] ?? DEFAULTS[f];
   store.profiles = new Map(data.profiles || []);
 };
 
