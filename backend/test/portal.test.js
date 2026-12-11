@@ -209,3 +209,56 @@ test("employers are notified of applications and seekers of decisions", async ()
   await call("POST", "/api/notifications/read", null, employer);
   assert.equal((await call("GET", "/api/notifications", null, employer)).data.unread, 0);
 });
+
+// ---- email alerts -------------------------------------------------------------
+
+test("emails go to real accounts on apply and on decision, never to demo accounts", async () => {
+  const mailer = require("../utils/mailer");
+  const sent = [];
+  mailer.setTransport({ sendMail: async m => { sent.push(m); } });
+  try {
+    const stamp = Date.now();
+    const emp = await call("POST", "/api/auth/register", { fullname: "Mail Employer", email: `emp${stamp}@mail-test.com`, password: "secret12", role: "employer" });
+    const seek = await call("POST", "/api/auth/register", { fullname: "Mail Seeker", email: `seek${stamp}@mail-test.com`, password: "secret12", role: "job_seeker" });
+    const job = await call("POST", "/api/jobs", { title: "Mail Job", location: "Lagos", skills: "React, Git" }, emp.data.token);
+    await call("PUT", "/api/resume/skills", { skills: "React, Git" }, seek.data.token);
+
+    const ap = await call("POST", "/api/applications/apply", { job_id: job.data.job.id }, seek.data.token);
+    assert.equal(ap.status, 201);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, `emp${stamp}@mail-test.com`);
+    assert.match(sent[0].subject, /New applicant for Mail Job/);
+    assert.match(sent[0].html, /Mail Seeker applied for Mail Job/);
+
+    await call("PUT", `/api/applications/${ap.data.application.id}/status`, { status: "shortlisted" }, emp.data.token);
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1].to, `seek${stamp}@mail-test.com`);
+    assert.match(sent[1].subject, /shortlisted/);
+
+    // The demo employer must not get real email.
+    const before = sent.length;
+    const amaka = await login("amaka@email.com", "password123");
+    await call("POST", "/api/applications/apply", { job_id: 1 }, amaka);
+    assert.equal(sent.length, before);
+  } finally {
+    mailer.setTransport(null);
+  }
+});
+
+test("a failing mail server never breaks the request", async () => {
+  const mailer = require("../utils/mailer");
+  mailer.setTransport({ sendMail: async () => { throw new Error("SMTP down"); } });
+  try {
+    const t = await login("amaka@email.com", "password123");
+    // Already applied to 3 and 2 earlier; a duplicate is a clean 409, not a crash.
+    const r = await call("POST", "/api/applications/apply", { job_id: 3 }, t);
+    assert.ok([201, 409].includes(r.status));
+    const emp = await call("POST", "/api/auth/register", { fullname: "Down Employer", email: `down${Date.now()}@mail-test.com`, password: "secret12", role: "employer" });
+    const seek = await call("POST", "/api/auth/register", { fullname: "Down Seeker", email: `dseek${Date.now()}@mail-test.com`, password: "secret12", role: "job_seeker" });
+    const job = await call("POST", "/api/jobs", { title: "Down Job", location: "Lagos", skills: "Git" }, emp.data.token);
+    await call("PUT", "/api/resume/skills", { skills: "Git" }, seek.data.token);
+    assert.equal((await call("POST", "/api/applications/apply", { job_id: job.data.job.id }, seek.data.token)).status, 201);
+  } finally {
+    mailer.setTransport(null);
+  }
+});

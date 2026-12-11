@@ -43,3 +43,18 @@ npm test
 backend/   Express API (auth, jobs, resume, applications) + utils/matchingEngine.js
 frontend/  7 pages + assets/app.css and assets/app.js (shared design system)
 ```
+
+## Email alerts (optional)
+
+Employers are emailed when someone applies, and job seekers when their application is reviewed, shortlisted or rejected. Email turns on when these environment variables are set (any SMTP account works, e.g. Gmail with an app password):
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=you@gmail.com
+SMTP_PASS=your-app-password
+MAIL_FROM=JobPortal <you@gmail.com>   (optional)
+PUBLIC_URL=https://your-site.vercel.app   (optional, used for links in emails)
+```
+
+Without them the portal works as normal with in-app notifications only. The sample demo accounts never receive real email.

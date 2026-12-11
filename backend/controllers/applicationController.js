@@ -34,7 +34,7 @@ function shape(app) {
   };
 }
 
-exports.applyJob = (req, res) => {
+exports.applyJob = async (req, res) => {
   const jobId = parseInt(req.body.job_id);
   const job = jobById(jobId);
   if (!job) return res.status(404).json({ message: "Job not found" });
@@ -53,7 +53,7 @@ exports.applyJob = (req, res) => {
   store.applications.push(app);
   const me = userById(req.user.id);
   const m = matchFor(req.user.id, job);
-  notify(job.owner_id, `${me ? me.fullname : "A candidate"} applied for ${job.title}${m ? ` (${m.percent}% match)` : ""}.`, "manage-jobs.html");
+  await notify(job.owner_id, `${me ? me.fullname : "A candidate"} applied for ${job.title}${m ? ` (${m.percent}% match)` : ""}.`, "manage-jobs.html", `New applicant for ${job.title}`);
   res.status(201).json({ message: "Application submitted successfully", application: shape(app) });
 };
 
@@ -74,7 +74,7 @@ exports.getAllApplications = (req, res) => {
   res.json(list.map(shape).sort((a, b) => b.id - a.id));
 };
 
-exports.updateApplicationStatus = (req, res) => {
+exports.updateApplicationStatus = async (req, res) => {
   const { status } = req.body;
   if (!STATUSES.includes(status)) return res.status(400).json({ message: "Invalid status" });
 
@@ -85,7 +85,7 @@ exports.updateApplicationStatus = (req, res) => {
   }
   app.status = status;
   const job = jobById(app.job_id);
-  if (status !== "pending") notify(app.seeker_id, `Your application for ${job ? job.title : "a job"} was marked ${status}.`, "applications.html");
+  if (status !== "pending") await notify(app.seeker_id, `Your application for ${job ? job.title : "a job"} was marked ${status}.`, "applications.html", `Your application was ${status}`);
   res.json({ message: `Application ${status}`, application: shape(app) });
 };
 
