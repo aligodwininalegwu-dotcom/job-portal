@@ -25,7 +25,7 @@ function setTransport(fake) { transport = fake; injected = !!fake; }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function siteUrl() {
-  return (process.env.PUBLIC_URL || "https://job-portal-eta-lemon.vercel.app").replace(/\/$/, "");
+  return (process.env.PUBLIC_URL || "https://godwin-jobportal.netlify.app").replace(/\/$/, "");
 }
 
 function render(text, link) {
