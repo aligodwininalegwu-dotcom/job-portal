@@ -77,7 +77,7 @@ App.start = (roles) => {
     <div class="aurora"><i></i><i></i><i></i></div>
     <button class="menu-btn" aria-label="Menu" id="menuBtn">${App.icon("list")}</button>
     <aside class="side" id="side">
-      <div class="brand"><span class="logo">${App.icon("bolt").replace("<svg", '<svg style="color:#06101f"')}</span>JobPortal</div>
+      <div class="brand"><span class="logo">${App.icon("bolt").replace("<svg", '<svg style="color:#fff"')}</span>JobPortal</div>
       <nav class="nav">${links}</nav>
       <div class="me"><span class="avatar">${App.esc(initials)}</span>
         <div><b>${App.esc(user.fullname)}</b><small>${App.esc(user.role.replace("_", " "))}</small></div>

@@ -32,11 +32,11 @@ function render(text, link) {
   const url = link ? `${siteUrl()}/${link.replace(/^\//, "")}` : siteUrl();
   return {
     text: `${text}\n\nOpen JobPortal: ${url}\n\nYou get these emails because you have a JobPortal account.`,
-    html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;padding:28px;background:#0d1326;color:#eaf0ff;border-radius:16px">
+    html: `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;padding:28px;background:#ffffff;color:#0f172a;border:1px solid #e2e7f0;border-radius:16px">
       <div style="font-weight:800;font-size:18px;margin-bottom:18px">JobPortal</div>
       <p style="font-size:16px;line-height:1.5;margin:0 0 22px">${esc(text)}</p>
-      <a href="${esc(url)}" style="display:inline-block;padding:12px 22px;border-radius:12px;background:linear-gradient(135deg,#6d7cff,#22d3ee);color:#06101f;font-weight:700;text-decoration:none">Open JobPortal</a>
-      <p style="color:#8e9bbd;font-size:12px;margin:24px 0 0">You get these emails because you have a JobPortal account.</p></div>`
+      <a href="${esc(url)}" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#1d4ed8;color:#ffffff;font-weight:700;text-decoration:none">Open JobPortal</a>
+      <p style="color:#52607a;font-size:12px;margin:24px 0 0">You get these emails because you have a JobPortal account.</p></div>`
   };
 }
 

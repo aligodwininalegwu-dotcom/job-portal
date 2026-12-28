@@ -14,11 +14,11 @@
 .points{display:grid;gap:14px;margin-top:30px}
 .pt{display:flex;gap:14px;align-items:flex-start;color:var(--muted)}
 .pt b{color:var(--ink);display:block}
-.pt .ico{width:38px;height:38px;border-radius:11px;background:rgba(109,124,255,.16);color:var(--a);display:grid;place-items:center;flex:none}
+.pt .ico{width:38px;height:38px;border-radius:11px;background:#e8eefc;color:var(--a);display:grid;place-items:center;flex:none}
 .pt .ico svg{width:19px;height:19px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;background:rgba(255,255,255,.05);border-radius:14px;margin-bottom:24px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;background:#eef1f6;border-radius:14px;margin-bottom:24px}
 .tabs button{padding:11px;border:0;border-radius:10px;background:none;font-weight:700;cursor:pointer;color:var(--muted);transition:.3s var(--ease)}
-.tabs button.on{background:var(--grad);color:#06101f;box-shadow:0 6px 18px rgba(109,124,255,.4)}
+.tabs button.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(29,78,216,.25)}
 .err{color:var(--bad);font-size:.85rem;min-height:1.3em;margin-bottom:8px;font-weight:600}
 .demo{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
 .demo small{color:var(--dim);display:block;margin-bottom:10px;font-weight:600}
@@ -74,7 +74,7 @@
 
 <script src="assets/app.js"></script>
 <script>
-document.getElementById("lg").innerHTML = App.icon("bolt").replace("<svg", '<svg style="color:#06101f;width:20px;height:20px"');
+document.getElementById("lg").innerHTML = App.icon("bolt").replace("<svg", '<svg style="color:#fff;width:20px;height:20px"');
 document.getElementById("i1").innerHTML = App.icon("star");
 document.getElementById("i2").innerHTML = App.icon("file");
 document.getElementById("i3").innerHTML = App.icon("users");
