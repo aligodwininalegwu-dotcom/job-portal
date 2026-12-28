@@ -8,7 +8,11 @@ async function extractText(input, originalName) {
 
   if (ext === ".pdf") {
     const pdf = require("pdf-parse/lib/pdf-parse.js");
-    return (await pdf(buffer)).text || "";
+    // Copy first: small uploads share a pooled memory block, which this older PDF
+    // reader can misread ("bad XRef entry").
+    const bytes = new Uint8Array(buffer.length);
+    bytes.set(buffer);
+    return (await pdf(bytes)).text || "";
   }
   if (ext === ".docx") {
     const mammoth = require("mammoth");
